@@ -1,0 +1,143 @@
+# Campus Safety System - Camera Configuration
+# This file defines all cameras, zones, and their settings
+
+cameras:
+  cam_01:
+    name: "Main Entrance Camera"
+    source: 0  # Webcam (use RTSP URL for IP cameras: "rtsp://user:pass@ip:port/stream")
+    type: "webcam"  # webcam | ip_camera | file
+    fps: 30
+    resolution: [640, 480]
+    
+    # AI modules to enable for this camera
+    enabled_modules:
+      person_detection: true
+      face_recognition: false
+      violence_detection: false
+      crowd_analysis: false
+    
+    # Zones this camera monitors
+    zones: ["entrance"]
+    
+    # Active monitoring hours (24-hour format)
+    active_hours:
+      start: "00:00"
+      end: "23:59"
+    
+    # Detection thresholds
+    thresholds:
+      person_confidence: 0.5
+      face_confidence: 0.6
+      violence_threshold: 0.7
+      crowd_threshold: 5  # number of people
+
+  cam_02:
+    name: "Lab Area Camera"
+    source: "rtsp://admin:password@192.168.1.100:554/stream1"
+    type: "ip_camera"
+    fps: 25
+    resolution: [1280, 720]
+    
+    enabled_modules:
+      person_detection: true
+      face_recognition: true
+      violence_detection: true
+      crowd_analysis: false
+    
+    zones: ["lab_area", "restricted_zone"]
+    
+    active_hours:
+      start: "08:00"
+      end: "18:00"
+    
+    thresholds:
+      person_confidence: 0.6
+      face_confidence: 0.7
+      violence_threshold: 0.6
+
+  cam_03:
+    name: "Cafeteria Camera"
+    source: 1
+    type: "webcam"
+    fps: 20
+    resolution: [640, 480]
+    
+    enabled_modules:
+      person_detection: true
+      face_recognition: false
+      violence_detection: true
+      crowd_analysis: true
+    
+    zones: ["cafeteria"]
+    
+    active_hours:
+      start: "06:00"
+      end: "22:00"
+    
+    thresholds:
+      person_confidence: 0.5
+      violence_threshold: 0.7
+      crowd_threshold: 15
+
+# Zone definitions (areas to monitor)
+zones:
+  entrance:
+    name: "Main Entrance Zone"
+    description: "Primary entrance monitoring area"
+    coordinates: [[0, 0], [640, 0], [640, 480], [0, 480]]  # Full frame
+    priority: "high"
+    rules:
+      - "after_hours_detection"
+      - "unauthorized_access"
+    
+  lab_area:
+    name: "Laboratory Area"
+    description: "Restricted laboratory zone"
+    coordinates: [[100, 100], [500, 100], [500, 400], [100, 400]]
+    priority: "critical"
+    rules:
+      - "authorized_personnel_only"
+      - "after_hours_detection"
+    
+  restricted_zone:
+    name: "Highly Restricted Zone"
+    description: "Server room and sensitive equipment"
+    coordinates: [[200, 150], [400, 150], [400, 300], [200, 300]]
+    priority: "critical"
+    rules:
+      - "face_verification_required"
+      - "dual_authentication"
+    
+  cafeteria:
+    name: "Cafeteria Area"
+    description: "Student dining and social area"
+    coordinates: [[0, 0], [640, 0], [640, 480], [0, 480]]
+    priority: "medium"
+    rules:
+      - "crowd_monitoring"
+      - "violence_detection"
+
+# Global settings
+settings:
+  video:
+    buffer_size: 10
+    recording_duration: 30  # seconds for incident clips
+    max_fps: 30
+  
+  detection:
+    model_path: "data/models/"
+    batch_size: 1
+    gpu_enabled: true
+  
+  storage:
+    incidents_path: "incidents/"
+    clips_path: "incidents/clips/"
+    snapshots_path: "incidents/snapshots/"
+    max_storage_days: 30
+    auto_cleanup: true
+  
+  alerts:
+    email_enabled: false
+    sms_enabled: false
+    dashboard_alerts: true
+    alert_cooldown: 60  # seconds between similar alerts
